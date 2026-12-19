@@ -1,4 +1,4 @@
-// Deus Ex conversation trees: start-up.
+// Deus Ex conversation visualizer: start-up.
 import { actionsBox, el, view } from "./dom";
 import { initGameAudio } from "./gameAudio";
 import { debugLayOnce, draw } from "./layout";

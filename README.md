@@ -1,4 +1,4 @@
-# Deus Ex conversation trees
+# Deus Ex conversation visualizer
 
 Every conversation in Deus Ex as a branching, playable tree, plus the game's emails, books, newspapers and
 datacubes, and statistics on who says what. The voices are played from the visitor's own copy of the game
