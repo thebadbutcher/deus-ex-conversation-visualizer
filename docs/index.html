@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Deus Ex conversation trees</title>
+    <meta
+      name="description"
+      content="Every Deus Ex conversation as a playable branching tree, with the voices played from your own copy of the game."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/style.css" />
+    <script>
+      // the chosen colour theme, before anything draws (theme.ts saves it)
+      try {
+        const t = JSON.parse(localStorage.getItem("dx-theme-applied") || "null");
+        if (t && t.mode !== "dark") document.documentElement.dataset.theme = t.mode;
+        for (const [k, v] of Object.entries((t && t.vars) || {})) document.documentElement.style.setProperty(k, v);
+      } catch (e) {}
+    </script>
+    <script src="js/conversations.js" defer></script>
+    <script src="js/texts.js" defer></script>
+    <script src="js/app.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <div>
+        <h1>Deus Ex conversation trees</h1>
+        <nav class="tabs" aria-label="Views">
+          <a id="tab-trees" href="#" aria-current="true">Trees</a
+          ><a id="tab-texts" href="#texts" aria-current="false">Emails &amp; books</a
+          ><a id="tab-stats" href="#stats" aria-current="false">Statistics</a>
+        </nav>
+        <label class="theme-pick"
+          >Colours
+          <select id="theme"></select
+        ></label>
+        <p>
+          Every conversation in the game, read from its own conversation file, <code>DeusExConText.u</code>, so each
+          branch, flag check and jump is the game's real logic. Press play on a line and it keeps going until the next
+          branch. Gold lines are ones the player picks, purple boxes are checks the game makes, dots mark where paths
+          join and hops where they cross.
+        </p>
+      </div>
+    </header>
+    <div class="bar">
+      <div>
+        <label><input type="checkbox" id="acts" checked /> Show game actions</label>
+        <label><input type="checkbox" id="auto" checked /> Keep playing to the next branch</label>
+        <button id="zo" type="button" aria-label="Zoom out">−</button
+        ><button id="zi" type="button" aria-label="Zoom in">+</button><button id="fit" type="button">Fit</button>
+        <button id="stop" type="button">Stop</button>
+        <button
+          id="game"
+          type="button"
+          title="Play the voices from your own copy of Deus Ex: choose the game folder (the one that contains System). Nothing is uploaded."
+        >
+          🎮 Connect game audio
+        </button>
+        <input id="gamein" type="file" webkitdirectory hidden />
+        <button id="full" type="button" aria-pressed="false" title="Hide the header and list (Esc to leave)">
+          ⛶ Fullscreen
+        </button>
+        <span id="now">Nothing playing</span>
+        <span
+          class="hint"
+          title="Drag the tree to move it. Ctrl+mouse wheel or trackpad pinch zooms where the pointer is. Double-click a card to zoom in on it, double-click empty space to zoom out. Arrow keys move (Shift for bigger steps), + and − zoom, 0 fits. Click or drag the overview in the corner to jump."
+          >Drag to move · Ctrl+wheel to zoom · double-click a card</span
+        >
+      </div>
+    </div>
+    <div class="app">
+      <aside>
+        <div class="filters">
+          <input id="q" type="search" placeholder="Search names, speakers or lines" aria-label="Search conversations" />
+          <div class="row">
+            <select id="mis" aria-label="Mission"></select
+            ><select id="typ" aria-label="Type">
+              <option value="">All types</option>
+              <option value="choice">With player choices</option>
+              <option value="talk">Conversations</option>
+              <option value="infolink">Infolinks (radio messages)</option>
+              <option value="bark">Barks</option>
+            </select>
+          </div>
+          <span id="count"></span>
+        </div>
+        <div id="list" class="clist" role="list"></div>
+      </aside>
+      <main>
+        <canvas
+          id="mini"
+          width="10"
+          height="10"
+          aria-label="Overview of the whole tree. Click to jump there."
+          hidden
+        ></canvas>
+        <div id="info"></div>
+        <div id="view">
+          <div id="canvas">
+            <svg id="edges" aria-hidden="true">
+              <defs>
+                <marker
+                  id="ah"
+                  viewBox="0 0 10 10"
+                  refX="10"
+                  refY="5"
+                  markerWidth="8"
+                  markerHeight="8"
+                  markerUnits="userSpaceOnUse"
+                  orient="auto"
+                >
+                  <path d="M0 1L10 5L0 9z" fill="currentColor" />
+                </marker>
+              </defs>
+              <g id="eg"></g>
+            </svg>
+          </div>
+        </div>
+      </main>
+    </div>
+    <section id="texts" aria-label="Emails, books, newspapers, bulletins and datacubes">
+      <aside>
+        <div class="filters">
+          <input
+            id="tx-q"
+            type="search"
+            placeholder="Search every email, book and datacube"
+            aria-label="Search texts"
+          />
+          <div class="row">
+            <select id="tx-typ" aria-label="Kind"></select
+            ><select id="tx-mis" aria-label="Mission"></select>
+          </div>
+          <span id="tx-count" class="count"></span>
+        </div>
+        <div id="tx-list" class="clist" role="list"></div>
+      </aside>
+      <div id="tx-read"></div>
+    </section>
+    <section id="stats" aria-label="Statistics">
+      <div class="st-wrap">
+        <div class="st-filters">
+          <label
+            >Type
+            <select id="st-typ"></select
+          ></label>
+          <label
+            >Mission
+            <select id="st-mis"></select
+          ></label>
+          <span class="st-note"
+            >Counted from the game's conversation files. Each recording counts once; lines no path reaches are left
+            out.</span
+          >
+        </div>
+        <div class="st-body"></div>
+      </div>
+    </section>
+    <audio id="au" preload="none"></audio>
+  </body>
+</html>
