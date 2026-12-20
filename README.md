@@ -34,3 +34,8 @@ Commands below use `<game>` for the Deus Ex folder (the one that contains `Syste
 3. Publish: commit and push. GitHub Pages serves `docs\` from the main branch.
 
 `docs\index.html` also works opened straight from disk.
+
+## Screenshots
+<img width="1920" height="1079" alt="1" src="https://github.com/user-attachments/assets/e2b6000d-9250-46db-89ad-77d706c76712" />
+
+<img width="1920" height="878" alt="2" src="https://github.com/user-attachments/assets/c4494fb0-f442-4c07-a833-fb35780c481d" />
